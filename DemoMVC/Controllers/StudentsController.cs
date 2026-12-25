@@ -48,9 +48,9 @@ public class StudentsController : Controller
     public async Task<IActionResult> Save([FromBody] SinhVien model)
     {
         if (!ModelState.IsValid)
-            return BadRequest(new { success = false, message = "Du lieu khong hop le.", errors = ModelState });
+            return BadRequest(new { success = false, message = "Dữ liệu không hợp lệ.", errors = ModelState });
         if (await _db.SinhViens.AnyAsync(x => x.MaSinhVien == model.MaSinhVien && x.Id != model.Id))
-            return BadRequest(new { success = false, message = "Ma sinh vien da ton tai." });
+            return BadRequest(new { success = false, message = "Mã sinh viên đã tồn tại." });
 
         if (model.Id == 0)
         {
@@ -60,7 +60,7 @@ public class StudentsController : Controller
         else
         {
             var existing = await _db.SinhViens.FindAsync(model.Id);
-            if (existing == null) return NotFound(new { success = false, message = "Khong tim thay sinh vien." });
+            if (existing == null) return NotFound(new { success = false, message = "Không tìm thấy sinh viên." });
             existing.MaSinhVien = model.MaSinhVien; existing.HoTen = model.HoTen;
             existing.NgaySinh = model.NgaySinh; existing.GioiTinh = model.GioiTinh;
             existing.Email = model.Email; existing.DienThoai = model.DienThoai;
@@ -68,7 +68,7 @@ public class StudentsController : Controller
             existing.TrangThaiHocTap = model.TrangThaiHocTap; existing.UpdatedAt = DateTime.UtcNow;
         }
         await _db.SaveChangesAsync();
-        return Json(new { success = true, message = model.Id == 0 ? "Them sinh vien thanh cong." : "Cap nhat sinh vien thanh cong." });
+        return Json(new { success = true, message = model.Id == 0 ? "Thêm sinh viên thành công." : "Cập nhật sinh viên thành công." });
     }
 
     [ValidateAntiForgeryToken]
@@ -76,12 +76,12 @@ public class StudentsController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var item = await _db.SinhViens.FindAsync(id);
-        if (item == null) return NotFound(new { success = false, message = "Khong tim thay sinh vien." });
+        if (item == null) return NotFound(new { success = false, message = "Không tìm thấy sinh viên." });
         if (await _db.KetQuaThis.AnyAsync(x => x.SinhVienId == id))
-            return BadRequest(new { success = false, message = "Khong the xoa sinh vien da co ket qua thi." });
+            return BadRequest(new { success = false, message = "Không thể xóa sinh viên đã có kết quả thi." });
         item.IsDeleted = true; item.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
-        return Json(new { success = true, message = "Da xoa sinh vien." });
+        return Json(new { success = true, message = "Đã xóa sinh viên." });
     }
 
     [HttpGet]

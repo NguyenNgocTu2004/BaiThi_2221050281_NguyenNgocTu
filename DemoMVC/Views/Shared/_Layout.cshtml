@@ -3,50 +3,79 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Quan ly chuan dau ra</title>
+    <title>@ViewData["Title"] - Quản lý kết quả thi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-@using Microsoft.AspNetCore.Http
 @{
     var activeController = ViewContext.RouteData.Values["controller"]?.ToString();
     var userName = User.Identity?.Name ?? "Tài khoản";
+    var roleName = User.IsInRole("Admin") ? "Quản trị viên" : User.IsInRole("DP") ? "Cán bộ đào tạo" : "Sinh viên";
 }
 <body>
     @Html.AntiForgeryToken()
     <aside class="sidebar">
-        <div class="brand">QL <span>Chuan dau ra</span></div>
-        <nav>
-            <small>HE THONG</small>
-            <a class="@(activeController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Trang chu</a>
-            <a href="#">Thong ke va bao cao</a>
-            <small>QUAN LY DAO TAO</small>
-            @if (User.IsInRole("Admin") || User.IsInRole("DP")) {
-            <a class="@(activeController == "Students" ? "active" : "")" asp-controller="Students" asp-action="Index">Quan ly sinh vien</a>
-            <a href="#">Quan ly khoa</a>
-            <a href="#">Quan ly lop hoc</a>
-            <small>NGOAI NGU</small>
-            <a class="@(activeController == "Certificates" ? "active" : "")" asp-controller="Certificates" asp-action="Index">Chung chi</a>
-            <a class="@(activeController == "Exams" ? "active" : "")" asp-controller="Exams" asp-action="Index">Quan ly ky thi</a>
-            <a class="@(activeController == "Results" ? "active" : "")" asp-controller="Results" asp-action="Index">Quan ly ket qua</a>
-            <a class="@(activeController == "Lookup" ? "active" : "")" asp-controller="Lookup" asp-action="Index">Tra cuu ket qua</a>
-            <a class="@(activeController == "Standards" ? "active" : "")" asp-controller="Standards" asp-action="Index">Chuan dau ra</a>
-            <small>D U L I E U</small>
-            <a class="@(activeController == "Data" ? "active" : "")" asp-controller="Data" asp-action="Index">Nhap / xuat Excel</a>
-            } else {
-            <small>TRA CỨU CỦA TÔI</small>
-            <a class="@(activeController == "Lookup" ? "active" : "")" asp-controller="Lookup" asp-action="Index">Tra cứu kết quả</a>
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">QL</span>
+            <span class="brand-name">Quản lý kết quả thi</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Điều hướng chính">
+            <small>HỆ THỐNG</small>
+            <a class="@(activeController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <a href="#">Thống kê và báo cáo</a>
+            @if (User.IsInRole("Admin") || User.IsInRole("DP"))
+            {
+                <small>QUẢN LÝ ĐÀO TẠO</small>
+                <a class="@(activeController == "Students" ? "active" : "")" asp-controller="Students" asp-action="Index">Quản lý sinh viên</a>
+                <a href="#">Quản lý khoa</a>
+                <a href="#">Quản lý lớp học</a>
+                <small>NGOẠI NGỮ</small>
+                <a class="@(activeController == "Certificates" ? "active" : "")" asp-controller="Certificates" asp-action="Index">Chứng chỉ</a>
+                <a class="@(activeController == "Exams" ? "active" : "")" asp-controller="Exams" asp-action="Index">Quản lý kỳ thi</a>
+                <a class="@(activeController == "Results" ? "active" : "")" asp-controller="Results" asp-action="Index">Quản lý kết quả</a>
+                <a class="@(activeController == "Lookup" ? "active" : "")" asp-controller="Lookup" asp-action="Index">Tra cứu kết quả</a>
+                <a class="@(activeController == "Standards" ? "active" : "")" asp-controller="Standards" asp-action="Index">Chuẩn đầu ra</a>
+                <small>DỮ LIỆU</small>
+                <a class="@(activeController == "Data" ? "active" : "")" asp-controller="Data" asp-action="Index">Nhập / Xuất Excel</a>
+            }
+            else
+            {
+                <small>TRA CỨU CỦA TÔI</small>
+                <a class="@(activeController == "Lookup" ? "active" : "")" asp-controller="Lookup" asp-action="Index">Tra cứu kết quả</a>
             }
         </nav>
     </aside>
     <div class="main-wrap">
-        <header class="topbar"><strong>@ViewData["Title"]</strong><div><span class="me-3">@userName</span><form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-sm btn-outline-secondary">Đăng xuất</button></form></div></header>
+        <header class="topbar">
+            <div class="page-heading">@ViewData["Title"]</div>
+            <div class="topbar-actions">
+                <div class="quick-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="quickSearch" class="form-control" placeholder="Tìm kiếm nhanh" aria-label="Tìm kiếm nhanh" />
+                </div>
+                <div class="account-info">
+                    <span class="account-caption">Thông tin tài khoản · @roleName</span>
+                    <strong>@userName</strong>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-outline-secondary btn-logout">Đăng xuất</button>
+                </form>
+            </div>
+        </header>
         <main role="main" class="content">@RenderBody()</main>
     </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast" role="alert"><div class="toast-header"><strong class="me-auto">Hệ thống</strong><button class="btn-close" data-bs-dismiss="toast"></button></div><div id="appToastBody" class="toast-body"></div></div></div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="appToast" class="toast" role="alert">
+            <div class="toast-header"><strong class="me-auto">Hệ thống</strong><button class="btn-close" data-bs-dismiss="toast"></button></div>
+            <div id="appToastBody" class="toast-body"></div>
+        </div>
+    </div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

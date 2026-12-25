@@ -5,6 +5,37 @@
 window.escapeHtml = function(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 };
+window.displayUiText = function(value) {
+    const labels = {
+        'Tieng Anh':'Tiếng Anh',
+        'Nu':'Nữ',
+        'Khac':'Khác',
+        'Dang hoc':'Đang học',
+        'Bao luu':'Bảo lưu',
+        'Tot nghiep':'Tốt nghiệp',
+        'Sap dien ra':'Sắp diễn ra',
+        'Dang dang ky':'Đang đăng ký',
+        'Da ket thuc':'Đã kết thúc',
+        'Da huy':'Đã hủy',
+        'Da xac minh':'Đã xác minh',
+        'Cho xac minh':'Chờ xác minh',
+        'Dat':'Đạt',
+        'Chua dat':'Chưa đạt',
+        'Toan truong':'Toàn trường',
+        'Cong nghe thong tin':'Công nghệ thông tin',
+        'Ky thuat phan mem':'Kỹ thuật phần mềm',
+        'Chuan dau ra KTPM':'Chuẩn đầu ra KTPM',
+        'Bo GD&DT':'Bộ GD&ĐT',
+        'Nguyen Minh Anh':'Nguyễn Minh Anh',
+        'Thi VSTEP dot 1':'Thi VSTEP đợt 1',
+        'Thi VSTEP dot 2':'Thi VSTEP đợt 2',
+        'Thi TOEIC dot 1':'Thi TOEIC đợt 1',
+        'Thi IELTS dot 1':'Thi IELTS đợt 1',
+        'Thi tieng Anh chuan dau ra dot 1':'Thi tiếng Anh chuẩn đầu ra đợt 1'
+    };
+    const text = String(value ?? '');
+    return labels[text] || text;
+};
 window.showToast = function(message, isError = false) {
     const toast = document.querySelector('#appToast');
     if (!toast) { window.alert(message); return; }
@@ -39,3 +70,28 @@ window.paginationButtons = function(container, current, total, onPage) {
         container.appendChild(button);
     }
 };
+
+const quickSearch = document.querySelector('#quickSearch');
+const quickSearchTarget = document.querySelector('#searchInput, #certQ, #examQ, #resultSearch, #lookupCode, #standardQ');
+if (quickSearch && quickSearchTarget) {
+    quickSearch.addEventListener('input', () => {
+        quickSearchTarget.value = quickSearch.value;
+        quickSearchTarget.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+} else if (quickSearch) {
+    quickSearch.closest('.quick-search')?.classList.add('d-none');
+}
+
+document.addEventListener('invalid', event => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement)) return;
+    if (input.validity.valueMissing) input.setCustomValidity('Vui lòng nhập đầy đủ thông tin.');
+    else if (input.validity.typeMismatch) input.setCustomValidity('Vui lòng nhập đúng định dạng.');
+    else if (input.validity.rangeUnderflow || input.validity.rangeOverflow) input.setCustomValidity('Giá trị nằm ngoài phạm vi cho phép.');
+    else if (input.validity.badInput) input.setCustomValidity('Dữ liệu không hợp lệ.');
+}, true);
+document.addEventListener('input', event => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) {
+        event.target.setCustomValidity('');
+    }
+});

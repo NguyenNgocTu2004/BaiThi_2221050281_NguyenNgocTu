@@ -9,7 +9,7 @@ async function loadCertificates() {
     try {
         const p = new URLSearchParams({ q: document.querySelector('#certQ').value, ngoaiNguId: document.querySelector('#certLanguage').value, page: certPage, pageSize: document.querySelector('#certPageSize').value });
         const data = await requestJson('/Certificates/Search?' + p);
-        rows.innerHTML = data.items.map(x => `<tr><td>${e(x.maChungChi)}</td><td>${e(x.tenChungChi)}</td><td>${e(x.ngoaiNgu)}</td><td>${e(x.donViCap)}</td><td>${e(x.thangDiemToiDa)}</td><td>${e(x.diemToiThieu)}</td><td>${x.thoiHanHieuLucNam ? `${x.thoiHanHieuLucNam} năm` : 'Không xác định'}</td><td><span class="badge ${x.isActive ? 'bg-success' : 'bg-secondary'}">${x.isActive ? 'Hoạt động' : 'Ngừng'}</span></td><td><button class="btn btn-sm btn-outline-secondary" onclick="certificateDetails(${x.id})">Chi tiết</button> <button class="btn btn-sm btn-outline-primary" onclick="certificateEdit(${x.id})">Sửa</button> <button class="btn btn-sm btn-outline-danger" onclick="certificateDelete(${x.id})">Xóa</button></td></tr>`).join('') || '<tr><td colspan="9" class="text-center">Không có dữ liệu.</td></tr>';
+        rows.innerHTML = data.items.map(x => `<tr><td>${e(x.maChungChi)}</td><td>${e(x.tenChungChi)}</td><td>${e(displayUiText(x.ngoaiNgu))}</td><td>${e(displayUiText(x.donViCap))}</td><td>${e(x.thangDiemToiDa)}</td><td>${e(x.diemToiThieu)}</td><td>${x.thoiHanHieuLucNam ? `${x.thoiHanHieuLucNam} năm` : 'Không xác định'}</td><td><span class="badge ${x.isActive ? 'bg-success' : 'bg-secondary'}">${x.isActive ? 'Hoạt động' : 'Ngừng hoạt động'}</span></td><td><button class="btn btn-sm btn-outline-secondary" onclick="certificateDetails(${x.id})">Xem chi tiết</button> <button class="btn btn-sm btn-outline-primary" onclick="certificateEdit(${x.id})">Chỉnh sửa</button> <button class="btn btn-sm btn-outline-danger" onclick="certificateDelete(${x.id})">Xóa</button></td></tr>`).join('') || '<tr><td colspan="9" class="text-center">Không có dữ liệu phù hợp.</td></tr>';
         paginationButtons(document.querySelector('#certPages'), data.page, data.pages, p => { certPage = p; loadCertificates(); });
     } catch (error) { rows.innerHTML = `<tr><td colspan="9" class="text-danger">${e(error.message)}</td></tr>`; }
 }
@@ -32,11 +32,11 @@ async function certificateEdit(id) {
 async function certificateDetails(id) {
     try {
         const x = await requestJson('/Certificates/Get?id=' + id);
-        showToast(`${x.maChungChi} · ${x.tenChungChi} · ${x.donViCap || 'Chưa khai báo đơn vị cấp'} · Điểm ${x.diemToiThieu}–${x.thangDiemToiDa}.`);
+        showToast(`${x.maChungChi} · ${x.tenChungChi} · ${displayUiText(x.donViCap) || 'Chưa khai báo đơn vị cấp'} · Điểm ${x.diemToiThieu}–${x.thangDiemToiDa}.`);
     } catch (error) { showToast(error.message, true); }
 }
 async function certificateDelete(id) {
-    if (!confirm('Xóa chứng chỉ này?')) return;
+    if (!confirm('Bạn có chắc chắn muốn xóa chứng chỉ này?')) return;
     try {
         const x = await requestJson('/Certificates/Delete?id=' + id, { method:'POST', headers:{ 'RequestVerificationToken':antiForgeryToken() } });
         showToast(x.message); loadCertificates();

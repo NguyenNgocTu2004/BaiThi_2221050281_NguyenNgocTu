@@ -42,9 +42,18 @@ public class HomeController : Controller
         return View();
     }
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    [AllowAnonymous]
+    public IActionResult StatusCodePage(int code)
+    {
+        code = code is 401 or 403 or 404 ? code : StatusCodes.Status500InternalServerError;
+        Response.StatusCode = code;
+        return View("StatusCode", code);
     }
 }

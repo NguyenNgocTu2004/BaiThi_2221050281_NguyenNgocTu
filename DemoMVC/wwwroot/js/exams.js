@@ -7,7 +7,7 @@ async function loadExams() {
     try {
         const p = new URLSearchParams({ q:document.querySelector('#examQ').value, certificateId:document.querySelector('#examCertFilter').value, status:document.querySelector('#examStatusFilter').value, page:examPage, pageSize:document.querySelector('#examPageSize').value });
         const data = await requestJson('/Exams/Search?' + p);
-        rows.innerHTML = data.items.map(x => `<tr><td>${ex(x.maKyThi)}</td><td>${ex(x.tenKyThi)}</td><td>${ex(x.certificate)}</td><td>${new Date(x.ngayThi).toLocaleDateString()}</td><td>${ex(x.diaDiem)}</td><td>${x.participants}</td><td>${ex(x.trangThai)}</td><td><button class="btn btn-sm btn-outline-secondary" onclick="examDetails(${x.id})">Chi tiết</button> <button class="btn btn-sm btn-outline-primary" onclick="examEdit(${x.id})">Sửa</button> <button class="btn btn-sm btn-outline-info" onclick="participantsOpen(${x.id})">Thí sinh</button> <button class="btn btn-sm btn-outline-danger" onclick="examDelete(${x.id})">Xóa</button></td></tr>`).join('') || '<tr><td colspan="8" class="text-center">Không có dữ liệu.</td></tr>';
+        rows.innerHTML = data.items.map(x => `<tr><td>${ex(x.maKyThi)}</td><td>${ex(displayUiText(x.tenKyThi))}</td><td>${ex(x.certificate)}</td><td>${new Date(x.ngayThi).toLocaleDateString('vi-VN')}</td><td>${ex(x.diaDiem)}</td><td>${x.participants}</td><td>${ex(displayUiText(x.trangThai))}</td><td><button class="btn btn-sm btn-outline-secondary" onclick="examDetails(${x.id})">Xem chi tiết</button> <button class="btn btn-sm btn-outline-primary" onclick="examEdit(${x.id})">Chỉnh sửa</button> <button class="btn btn-sm btn-outline-info" onclick="participantsOpen(${x.id})">Thí sinh</button> <button class="btn btn-sm btn-outline-danger" onclick="examDelete(${x.id})">Xóa</button></td></tr>`).join('') || '<tr><td colspan="8" class="text-center">Không có dữ liệu phù hợp.</td></tr>';
         paginationButtons(document.querySelector('#examPages'), data.page, data.pages, p => { examPage=p; loadExams(); });
     } catch (error) { rows.innerHTML = `<tr><td colspan="8" class="text-danger">${ex(error.message)}</td></tr>`; }
 }
@@ -17,7 +17,7 @@ document.querySelector('#examCertificate').addEventListener('change', syncExamLa
 async function examDetails(id) {
     try {
         const x=await requestJson('/Exams/Get?id='+id);
-        showToast(`${x.maKyThi} · ${x.tenKyThi} · ${x.ngayThi?.substring(0,10)} · ${x.diaDiem||'Chưa có địa điểm'} · ${x.donViToChuc||'Chưa có đơn vị tổ chức'} · ${x.participants} thí sinh · ${x.trangThai}.`);
+        showToast(`${x.maKyThi} · ${displayUiText(x.tenKyThi)} · ${x.ngayThi?.substring(0,10)} · ${x.diaDiem||'Chưa có địa điểm'} · ${x.donViToChuc||'Chưa có đơn vị tổ chức'} · ${x.participants} thí sinh · ${displayUiText(x.trangThai)}.`);
     } catch(error) { showToast(error.message,true); }
 }
 async function examEdit(id) {
@@ -28,7 +28,7 @@ async function examEdit(id) {
     } catch(error) { showToast(error.message,true); }
 }
 async function examDelete(id) {
-    if(!confirm('Xóa kỳ thi?')) return;
+    if(!confirm('Bạn có chắc chắn muốn xóa kỳ thi này?')) return;
     try { const x=await requestJson('/Exams/Delete?id='+id,{method:'POST',headers:{'RequestVerificationToken':antiForgeryToken()}}); showToast(x.message); loadExams(); }
     catch(error) { showToast(error.message,true); }
 }

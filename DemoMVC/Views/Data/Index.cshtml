@@ -1,20 +1,32 @@
 @{
-    ViewData["Title"] = "Nhap xuat du lieu";
+    ViewData["Title"] = "Nhập / Xuất Excel";
 }
-<h4 class="mb-3">Nhap va xuat du lieu Excel</h4>
+<h4 class="mb-3">Nhập / Xuất Excel</h4>
 <div class="row g-3">
-<div class="col-md-6"><div class="card p-4"><h6>Xuat du lieu</h6><p class="text-muted">Tai danh sach sinh vien theo du lieu hien co.</p><a class="btn btn-success" href="/Data/ExportStudents">Xuat danh sach sinh vien</a></div></div>
-<div class="col-md-6"><div class="card p-4"><h6>Xem truoc nhap Excel</h6><input id="excelFile" type="file" accept=".xlsx" class="form-control mb-2"><button id="previewExcel" class="btn btn-primary">Tai len va xem truoc</button><div id="previewResult" class="mt-3"></div></div></div>
+<div class="col-md-6"><div class="card p-4 h-100"><h6>Xuất dữ liệu</h6><p class="text-muted">Tải danh sách sinh viên từ dữ liệu hiện có.</p><a class="btn btn-success" href="/Data/ExportStudents">Xuất Excel</a></div></div>
+<div class="col-md-6"><div class="card p-4 h-100"><h6>Xem trước khi nhập Excel</h6><label class="form-label" for="excelFile">Chọn tệp Excel (.xlsx)</label><input id="excelFile" type="file" accept=".xlsx" class="form-control mb-2"><button id="previewExcel" class="btn btn-primary">Tải tệp lên và xem trước</button><div id="previewResult" class="mt-3" aria-live="polite"></div></div></div>
 </div>
 @section Scripts {
 <script>
 document.querySelector('#previewExcel').addEventListener('click', async () => {
- const file = document.querySelector('#excelFile').files[0]; if (!file) return alert('Hay chon file.');
+ const file = document.querySelector('#excelFile').files[0]; if (!file) return showToast('Vui lòng chọn tệp Excel.', true);
  const fd = new FormData(); fd.append('file', file);
  const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
- const res = await fetch('/Data/ImportStudents', {method:'POST', headers:{'RequestVerificationToken':token}, body:fd});
- const data = await res.json();
- document.querySelector('#previewResult').innerHTML = res.ok ? `<div class="alert alert-success">${data.valid} ban ghi hop le</div>` : `<div class="alert alert-danger">${data.message}</div>`;
+ const button = document.querySelector('#previewExcel');
+ button.disabled = true;
+ button.textContent = 'Đang tải...';
+ try {
+  const res = await fetch('/Data/ImportStudents', {method:'POST', headers:{'RequestVerificationToken':token}, body:fd});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Không thể đọc tệp Excel.');
+  document.querySelector('#previewResult').innerHTML = `<div class="alert alert-success">${data.valid} bản ghi hợp lệ</div>`;
+ } catch (error) {
+  document.querySelector('#previewResult').innerHTML = '';
+  showToast(error.message || 'Đã xảy ra lỗi, vui lòng thử lại.', true);
+ } finally {
+  button.disabled = false;
+  button.textContent = 'Tải tệp lên và xem trước';
+ }
 });
 </script>
 }

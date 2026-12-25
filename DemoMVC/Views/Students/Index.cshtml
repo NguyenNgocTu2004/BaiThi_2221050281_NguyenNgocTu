@@ -1,42 +1,42 @@
 @{
-    ViewData["Title"] = "Quan ly sinh vien";
+    ViewData["Title"] = "Quản lý sinh viên";
     var khoas = (IEnumerable<DemoMVC.Models.Khoa>)ViewBag.Khoas;
     var lopHocs = (IEnumerable<DemoMVC.Models.LopHoc>)ViewBag.LopHocs;
 }
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">Quan ly sinh vien</h4>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#studentModal" onclick="openStudent()">+ Them sinh vien</button>
+    <h4 class="mb-0">Quản lý sinh viên</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#studentModal" onclick="openStudent()">+ Thêm mới</button>
 </div>
 
 <div class="card mb-3"><div class="card-body row g-2">
-    <div class="col-md-3"><input id="searchInput" class="form-control" placeholder="Tim ma hoac ho ten..." /></div>
-    <div class="col-md-3"><select id="khoaFilter" class="form-select"><option value="">-- Tat ca khoa --</option>@foreach(var x in khoas){<option value="@x.Id">@x.TenKhoa</option>}</select></div>
-    <div class="col-md-2"><select id="nganhFilter" class="form-select"><option value="">-- Tat ca nganh --</option></select></div>
-    <div class="col-md-2"><select id="lopFilter" class="form-select"><option value="">-- Tat ca lop --</option></select></div>
+    <div class="col-md-3"><input id="searchInput" class="form-control" placeholder="Tìm mã sinh viên hoặc họ tên..." /></div>
+    <div class="col-md-3"><select id="khoaFilter" class="form-select"><option value="">-- Tất cả khoa --</option>@foreach(var x in khoas){<option value="@x.Id">@UiText.Display(x.TenKhoa)</option>}</select></div>
+    <div class="col-md-2"><select id="nganhFilter" class="form-select"><option value="">-- Tất cả ngành --</option></select></div>
+    <div class="col-md-2"><select id="lopFilter" class="form-select"><option value="">-- Tất cả lớp --</option></select></div>
     <div class="col-md-2"><select id="pageSize" class="form-select"><option>10</option><option>20</option><option>50</option></select></div>
 </div></div>
 
 <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
-<thead><tr><th>Ma SV</th><th>Ho ten</th><th>Lop</th><th>Khoa</th><th>Trang thai</th><th></th></tr></thead>
+<thead><tr><th>Mã sinh viên</th><th>Họ và tên</th><th>Lớp học</th><th>Ngành học</th><th>Khoa</th><th>Trạng thái</th><th></th></tr></thead>
 <tbody id="studentRows"></tbody></table></div><div id="pagination" class="p-3"></div></div>
 
 <div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
 <form id="studentForm">
-<div class="modal-header"><h5 class="modal-title">Thong tin sinh vien</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-header"><h5 class="modal-title">Thông tin sinh viên</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
 <div class="modal-body row g-3">
 <input type="hidden" id="Id" />
-<div class="col-md-4"><label class="form-label">Ma sinh vien</label><input id="MaSinhVien" class="form-control" required maxlength="20"></div>
-<div class="col-md-8"><label class="form-label">Ho va ten</label><input id="HoTen" class="form-control" required maxlength="150"></div>
-<div class="col-md-4"><label>Email</label><input id="Email" type="email" class="form-control"></div>
-<div class="col-md-4"><label>Dien thoai</label><input id="DienThoai" class="form-control"></div>
-<div class="col-md-4"><label>Khoa hoc</label><input id="KhoaHoc" class="form-control"></div>
-<div class="col-md-4"><label>Ngay sinh</label><input id="NgaySinh" type="date" class="form-control"></div>
-<div class="col-md-4"><label>Gioi tinh</label><select id="GioiTinh" class="form-select"><option>Nam</option><option>Nu</option><option>Khac</option></select></div>
-<div class="col-md-4"><label>Trang thai</label><select id="TrangThaiHocTap" class="form-select"><option>Dang hoc</option><option>Bao luu</option><option>Tot nghiep</option></select></div>
-<div class="col-md-12"><label>Lop hoc</label><select id="LopHocId" class="form-select" required><option value="">-- Chon lop --</option>@foreach(var x in lopHocs){<option value="@x.Id">@x.MaLop - @x.TenLop</option>}</select></div>
+<div class="col-md-4"><label class="form-label" for="MaSinhVien">Mã sinh viên</label><input id="MaSinhVien" class="form-control" placeholder="Nhập mã sinh viên" required maxlength="20"></div>
+<div class="col-md-8"><label class="form-label" for="HoTen">Họ và tên</label><input id="HoTen" class="form-control" placeholder="Nhập họ và tên" required maxlength="150"></div>
+<div class="col-md-4"><label class="form-label" for="Email">Email</label><input id="Email" type="email" class="form-control" placeholder="Nhập địa chỉ email"></div>
+<div class="col-md-4"><label class="form-label" for="DienThoai">Điện thoại</label><input id="DienThoai" class="form-control" placeholder="Nhập số điện thoại"></div>
+<div class="col-md-4"><label class="form-label" for="KhoaHoc">Khóa học</label><input id="KhoaHoc" class="form-control" placeholder="Ví dụ: 2025-2029"></div>
+<div class="col-md-4"><label class="form-label" for="NgaySinh">Ngày sinh</label><input id="NgaySinh" type="date" class="form-control"></div>
+<div class="col-md-4"><label class="form-label" for="GioiTinh">Giới tính</label><select id="GioiTinh" class="form-select"><option value="Nam">Nam</option><option value="Nu">Nữ</option><option value="Khac">Khác</option></select></div>
+<div class="col-md-4"><label class="form-label" for="TrangThaiHocTap">Trạng thái học tập</label><select id="TrangThaiHocTap" class="form-select"><option value="Dang hoc">Đang học</option><option value="Bao luu">Bảo lưu</option><option value="Tot nghiep">Tốt nghiệp</option></select></div>
+<div class="col-md-12"><label class="form-label" for="LopHocId">Lớp học</label><select id="LopHocId" class="form-select" required><option value="">-- Chọn lớp --</option>@foreach(var x in lopHocs){<option value="@x.Id">@x.MaLop - @x.TenLop</option>}</select></div>
 <div id="formError" class="col-12 text-danger"></div>
 </div>
-<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Dong</button><button type="submit" class="btn btn-primary">Luu</button></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu thông tin</button></div>
 </form></div></div></div>
 <form id="af"><input name="__RequestVerificationToken" type="hidden" /></form>
 @section Scripts {

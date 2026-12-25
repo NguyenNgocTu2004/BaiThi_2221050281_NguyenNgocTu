@@ -96,7 +96,7 @@ public class ResultsController : Controller
         else
         {
             var existing = await _db.KetQuaThis.FindAsync(model.Id);
-            if (existing == null) return NotFound(new { success = false, message = "Khong tim thay ket qua." });
+            if (existing == null) return NotFound(new { success = false, message = "Không tìm thấy kết quả." });
             existing.SinhVienId = model.SinhVienId; existing.KyThiId = model.KyThiId; existing.ChungChiId = model.ChungChiId;
             existing.DiemThanhPhan = model.DiemThanhPhan; existing.TongDiem = model.TongDiem;
             existing.XepLoai = model.XepLoai; existing.SoHieuChungChi = model.SoHieuChungChi;

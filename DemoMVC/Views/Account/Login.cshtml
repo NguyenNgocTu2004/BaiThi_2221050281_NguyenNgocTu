@@ -3,8 +3,8 @@
     Layout = null;
 }
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng nhập</title><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"><link rel="stylesheet" href="~/css/site.css"></head>
-<body class="login-page"><div class="card login-card"><h4>Quản lý chuẩn đầu ra</h4><p class="text-muted">Đăng nhập tài khoản của bạn</p>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng nhập</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"><link rel="stylesheet" href="~/css/site.css"></head>
+<body class="login-page"><div class="card login-card"><h4>Quản lý kết quả thi</h4><p class="text-muted">Đăng nhập tài khoản của bạn</p>
 <form asp-action="Login" method="post">
     @Html.AntiForgeryToken()
     <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">

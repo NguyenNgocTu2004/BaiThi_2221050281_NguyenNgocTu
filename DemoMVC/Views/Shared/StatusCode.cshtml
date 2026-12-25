@@ -1,0 +1,12 @@
+﻿@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Không tìm thấy trang" : Model == 403 ? "Không có quyền truy cập" : "Yêu cầu không thành công";
+    var title = Model == 404 ? "Không tìm thấy trang" : Model == 403 ? "Bạn không có quyền truy cập" : "Không thể hoàn tất yêu cầu";
+    var message = Model == 404 ? "Địa chỉ bạn truy cập không tồn tại hoặc đã được thay đổi." : Model == 403 ? "Vui lòng liên hệ quản trị viên nếu bạn cần quyền truy cập." : "Đã xảy ra lỗi, vui lòng thử lại.";
+}
+<section class="error-card">
+    <span class="error-code">@Model</span>
+    <h1>@title</h1>
+    <p>@message</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Quay lại trang chủ</a>
+</section>

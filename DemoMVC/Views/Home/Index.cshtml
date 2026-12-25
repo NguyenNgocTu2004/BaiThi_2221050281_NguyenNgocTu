@@ -1,17 +1,18 @@
 ﻿@{
-    ViewData["Title"] = "Trang chu";
+    ViewData["Title"] = "Thống kê và báo cáo";
 }
+<h4 class="mb-3">Thống kê và báo cáo</h4>
 <div class="row g-3 mb-4">
-    <div class="col-md-2 col-6"><div class="stat-card"><span>Tong sinh vien</span><strong>@ViewBag.TotalStudents</strong></div></div>
-    <div class="col-md-2 col-6"><div class="stat-card"><span>Tong ky thi</span><strong>@ViewBag.TotalExams</strong></div></div>
-    <div class="col-md-2 col-6"><div class="stat-card"><span>Luot du thi</span><strong>@ViewBag.TotalAttempts</strong></div></div>
-    <div class="col-md-2 col-6"><div class="stat-card success"><span>Dat chuan</span><strong>@ViewBag.PassedStudents</strong></div></div>
-    <div class="col-md-2 col-6"><div class="stat-card danger"><span>Chua dat</span><strong>@ViewBag.FailedStudents</strong></div></div>
-    <div class="col-md-2 col-6"><div class="stat-card"><span>Ty le dat</span><strong>@ViewBag.PassRate%</strong></div></div>
+    <div class="col-md-2 col-6"><div class="stat-card"><span>Tổng số sinh viên</span><strong>@ViewBag.TotalStudents</strong></div></div>
+    <div class="col-md-2 col-6"><div class="stat-card"><span>Tổng số kỳ thi</span><strong>@ViewBag.TotalExams</strong></div></div>
+    <div class="col-md-2 col-6"><div class="stat-card"><span>Lượt dự thi</span><strong>@ViewBag.TotalAttempts</strong></div></div>
+    <div class="col-md-2 col-6"><div class="stat-card success"><span>Đạt chuẩn</span><strong>@ViewBag.PassedStudents</strong></div></div>
+    <div class="col-md-2 col-6"><div class="stat-card danger"><span>Chưa đạt</span><strong>@ViewBag.FailedStudents</strong></div></div>
+    <div class="col-md-2 col-6"><div class="stat-card"><span>Tỷ lệ đạt</span><strong>@ViewBag.PassRate%</strong></div></div>
 </div>
 <div class="row g-3">
-    <div class="col-lg-5"><div class="card p-3"><h6>Ty le dat/chua dat</h6><canvas id="passChart"></canvas></div></div>
-    <div class="col-lg-7"><div class="card p-3"><h6>Ket qua theo dot thi</h6><canvas id="examChart"></canvas></div></div>
+    <div class="col-lg-5"><div class="card p-3"><h6>Tỷ lệ đạt / chưa đạt</h6><canvas id="passChart"></canvas></div></div>
+    <div class="col-lg-7"><div class="card p-3"><h6>Kết quả theo kỳ thi</h6><canvas id="examChart"></canvas></div></div>
 </div>
 @section Scripts {
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

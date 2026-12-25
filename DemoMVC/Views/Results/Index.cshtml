@@ -1,33 +1,33 @@
 @{
-    ViewData["Title"] = "Quan ly ket qua thi";
+    ViewData["Title"] = "Quản lý kết quả thi";
     var sv = (IEnumerable<DemoMVC.Models.SinhVien>)ViewBag.SinhViens;
     var kt = (IEnumerable<DemoMVC.Models.KyThi>)ViewBag.KyThis;
     var cc = (IEnumerable<DemoMVC.Models.ChungChi>)ViewBag.ChungChis;
 }
-<div class="d-flex justify-content-between mb-3"><h4>Quan ly ket qua thi</h4><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#resultModal" onclick="openResult()">+ Nhap ket qua</button></div>
+<div class="d-flex justify-content-between mb-3"><h4>Quản lý kết quả thi</h4><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#resultModal" onclick="openResult()">+ Thêm mới</button></div>
 <div class="card mb-3"><div class="card-body row g-2">
-<div class="col-md-3"><input id="resultSearch" class="form-control" placeholder="Ma hoac ten sinh vien"></div>
-<div class="col-md-3"><select id="examFilter" class="form-select"><option value="">-- Ky thi --</option>@foreach(var x in kt){<option value="@x.Id">@x.TenKyThi</option>}</select></div>
-<div class="col-md-3"><select id="certFilter" class="form-select"><option value="">-- Chung chi --</option>@foreach(var x in cc){<option value="@x.Id">@x.TenChungChi</option>}</select></div>
-<div class="col-md-3"><select id="statusFilter" class="form-select"><option value="">-- Ket luan --</option><option>Dat</option><option>Chua dat</option><option>Cho xac minh</option></select></div>
+<div class="col-md-3"><input id="resultSearch" class="form-control" placeholder="Tìm mã hoặc họ tên sinh viên"></div>
+<div class="col-md-3"><select id="examFilter" class="form-select"><option value="">-- Kỳ thi --</option>@foreach(var x in kt){<option value="@x.Id">@UiText.Display(x.TenKyThi)</option>}</select></div>
+<div class="col-md-3"><select id="certFilter" class="form-select"><option value="">-- Chứng chỉ --</option>@foreach(var x in cc){<option value="@x.Id">@x.TenChungChi</option>}</select></div>
+<div class="col-md-3"><select id="statusFilter" class="form-select"><option value="">-- Kết luận --</option><option value="Dat">Đạt</option><option value="Chua dat">Chưa đạt</option><option value="Cho xac minh">Chờ xác minh</option></select></div>
 <div class="col-md-2"><select id="resultPageSize" class="form-select"><option>10</option><option>20</option><option>50</option></select></div>
 </div></div>
-<div class="card table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Mã KQ</th><th>Sinh viên</th><th>Kỳ thi / ngày thi</th><th>Chứng chỉ</th><th>Điểm thành phần</th><th>Tổng điểm</th><th>Xếp loại</th><th>Số hiệu</th><th>Ngày cấp</th><th>Ngày hết hạn</th><th>Xác minh</th><th>Kết luận</th><th></th></tr></thead><tbody id="resultRows"></tbody></table><div id="resultPages" class="p-3"></div></div>
+<div class="card table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Mã kết quả</th><th>Sinh viên</th><th>Kỳ thi / ngày thi</th><th>Chứng chỉ</th><th>Điểm thành phần</th><th>Tổng điểm</th><th>Xếp loại</th><th>Số hiệu chứng chỉ</th><th>Ngày cấp</th><th>Ngày hết hạn</th><th>Trạng thái xác minh</th><th>Kết luận</th><th></th></tr></thead><tbody id="resultRows"></tbody></table><div id="resultPages" class="p-3"></div></div>
 <div class="modal fade" id="resultModal"><div class="modal-dialog modal-lg"><div class="modal-content"><form id="resultForm">
 <div class="modal-header"><h5 id="resultTitle">Nhập kết quả thi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
 <div class="modal-body row g-3">
 <input id="resultId" type="hidden">
-<div class="col-md-6"><label>Sinh vien</label><select id="resultStudent" class="form-select" required><option value="">-- Chon --</option>@foreach(var x in sv){<option value="@x.Id">@x.MaSinhVien - @x.HoTen</option>}</select></div>
-<div class="col-md-6"><label>Ky thi</label><select id="resultExam" class="form-select" required><option value="">-- Chon --</option>@foreach(var x in kt){<option value="@x.Id">@x.TenKyThi</option>}</select></div>
-<div class="col-md-4"><label>Chung chi</label><select id="resultCert" class="form-select" required><option value="">-- Chon --</option>@foreach(var x in cc){<option value="@x.Id">@x.TenChungChi</option>}</select></div>
-<div class="col-md-4"><label>Diem thanh phan</label><input id="componentScore" type="number" step="0.01" class="form-control"></div>
-<div class="col-md-4"><label>Tong diem</label><input id="totalScore" type="number" step="0.01" class="form-control" required></div>
-<div class="col-md-4"><label>Xep loai</label><input id="rank" class="form-control"></div>
-<div class="col-md-4"><label>Số hiệu chứng chỉ</label><input id="certificateNumber" class="form-control"></div>
-<div class="col-md-4"><label>Ngay cap</label><input id="issueDate" type="date" class="form-control"></div>
-<div class="col-md-4"><label>Ngay het han</label><input id="expiryDate" type="date" class="form-control"></div>
-<div class="col-md-12"><label>Trang thai xac minh</label><select id="verifyStatus" class="form-select"><option>Cho xac minh</option><option>Da xac minh</option></select></div>
+<div class="col-md-6"><label class="form-label" for="resultStudent">Sinh viên</label><select id="resultStudent" class="form-select" required><option value="">-- Chọn sinh viên --</option>@foreach(var x in sv){<option value="@x.Id">@x.MaSinhVien - @x.HoTen</option>}</select></div>
+<div class="col-md-6"><label class="form-label" for="resultExam">Kỳ thi</label><select id="resultExam" class="form-select" required><option value="">-- Chọn kỳ thi --</option>@foreach(var x in kt){<option value="@x.Id">@UiText.Display(x.TenKyThi)</option>}</select></div>
+<div class="col-md-4"><label class="form-label" for="resultCert">Chứng chỉ</label><select id="resultCert" class="form-select" required><option value="">-- Chọn chứng chỉ --</option>@foreach(var x in cc){<option value="@x.Id">@x.TenChungChi</option>}</select></div>
+<div class="col-md-4"><label class="form-label" for="componentScore">Điểm thành phần</label><input id="componentScore" type="number" step="0.01" class="form-control"></div>
+<div class="col-md-4"><label class="form-label" for="totalScore">Tổng điểm</label><input id="totalScore" type="number" step="0.01" class="form-control" required></div>
+<div class="col-md-4"><label class="form-label" for="rank">Xếp loại</label><input id="rank" class="form-control"></div>
+<div class="col-md-4"><label class="form-label" for="certificateNumber">Số hiệu chứng chỉ</label><input id="certificateNumber" class="form-control"></div>
+<div class="col-md-4"><label class="form-label" for="issueDate">Ngày cấp</label><input id="issueDate" type="date" class="form-control"></div>
+<div class="col-md-4"><label class="form-label" for="expiryDate">Ngày hết hạn</label><input id="expiryDate" type="date" class="form-control"></div>
+<div class="col-md-12"><label class="form-label" for="verifyStatus">Trạng thái xác minh</label><select id="verifyStatus" class="form-select"><option value="Cho xac minh">Chờ xác minh</option><option value="Da xac minh">Đã xác minh</option></select></div>
 <div id="resultError" class="col-12 text-danger"></div>
-</div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Dong</button><button class="btn btn-primary" type="submit">Luu</button></div>
+</div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary" type="submit">Lưu thông tin</button></div>
 </form></div></div></div>
 @section Scripts { <script src="~/js/results.js" asp-append-version="true"></script> }

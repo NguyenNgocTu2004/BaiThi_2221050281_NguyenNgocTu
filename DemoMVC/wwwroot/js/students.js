@@ -1,9 +1,11 @@
 let page = 1;
 let timer;
-
-const token = () => document.querySelector('input[name="__RequestVerificationToken"]').value;
+const escape = window.escapeHtml;
+const showStatus = window.displayUiText;
 
 async function loadStudents() {
+    const rows = document.querySelector('#studentRows');
+    rows.innerHTML = '<tr><td colspan="7" class="text-center">Đang tải...</td></tr>';
     const params = new URLSearchParams({
         q: document.querySelector('#searchInput').value,
         khoaId: document.querySelector('#khoaFilter').value,
@@ -12,39 +14,57 @@ async function loadStudents() {
         page,
         pageSize: document.querySelector('#pageSize').value
     });
-    const res = await fetch('/Students/Search?' + params);
-    if (!res.ok) return;
-    const data = await res.json();
-    document.querySelector('#studentRows').innerHTML = data.items.map(x => `
-        <tr><td>${x.maSinhVien}</td><td>${x.hoTen}</td><td>${x.lop}</td><td>${x.khoa}</td>
-        <td><span class="badge bg-info">${x.trangThaiHocTap}</span></td>
-        <td class="text-end"><button class="btn btn-sm btn-outline-primary" onclick="editStudent(${x.id})">Sua</button>
-        <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(${x.id})">Xoa</button></td></tr>`).join('');
-    let html = '';
-    for (let i = 1; i <= data.pages; i++) html += `<button class="btn btn-sm ${i === data.page ? 'btn-primary' : 'btn-outline-primary'} me-1" onclick="goPage(${i})">${i}</button>`;
-    document.querySelector('#pagination').innerHTML = html;
+    try {
+        const data = await requestJson('/Students/Search?' + params);
+        rows.innerHTML = data.items.map(x => `
+            <tr><td>${escape(x.maSinhVien)}</td><td>${escape(showStatus(x.hoTen))}</td><td>${escape(x.lop)}</td>
+            <td>${escape(showStatus(x.nganh))}</td><td>${escape(showStatus(x.khoa))}</td>
+            <td><span class="badge bg-info">${escape(showStatus(x.trangThaiHocTap))}</span></td>
+            <td class="text-end"><button class="btn btn-sm btn-outline-primary" onclick="editStudent(${x.id})">Chỉnh sửa</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(${x.id})">Xóa</button></td></tr>`).join('') ||
+            '<tr><td colspan="7" class="text-center">Không tìm thấy dữ liệu phù hợp.</td></tr>';
+        paginationButtons(document.querySelector('#pagination'), data.page, data.pages, goPage);
+    } catch (error) {
+        rows.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${escape(error.message)}</td></tr>`;
+    }
 }
 
-function goPage(p) { page = p; loadStudents(); }
+function goPage(value) {
+    page = value;
+    loadStudents();
+}
 
-document.querySelector('#searchInput').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { page = 1; loadStudents(); }, 300); });
-['khoaFilter','nganhFilter','lopFilter','pageSize'].forEach(id => document.getElementById(id).addEventListener('change', () => { page = 1; loadStudents(); }));
+document.querySelector('#searchInput').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { page = 1; loadStudents(); }, 300);
+});
+['khoaFilter', 'nganhFilter', 'lopFilter', 'pageSize'].forEach(id =>
+    document.getElementById(id).addEventListener('change', () => { page = 1; loadStudents(); }));
 
 document.querySelector('#khoaFilter').addEventListener('change', async function () {
-    document.querySelector('#nganhFilter').innerHTML = '<option value="">-- Tat ca nganh --</option>';
-    document.querySelector('#lopFilter').innerHTML = '<option value="">-- Tat ca lop --</option>';
+    const majors = document.querySelector('#nganhFilter');
+    const classes = document.querySelector('#lopFilter');
+    majors.innerHTML = '<option value="">-- Tất cả ngành --</option>';
+    classes.innerHTML = '<option value="">-- Tất cả lớp --</option>';
     if (!this.value) return;
-    const res = await fetch('/Students/NgànhByKhoa?khoaId=' + this.value);
-    const items = await res.json();
-    document.querySelector('#nganhFilter').insertAdjacentHTML('beforeend', items.map(x => `<option value="${x.id}">${x.tenNganh}</option>`).join(''));
+    try {
+        const items = await requestJson('/Students/NgànhByKhoa?khoaId=' + encodeURIComponent(this.value));
+        majors.insertAdjacentHTML('beforeend', items.map(x => `<option value="${x.id}">${escape(showStatus(x.tenNganh))}</option>`).join(''));
+    } catch (error) {
+        showToast(error.message, true);
+    }
 });
 
 document.querySelector('#nganhFilter').addEventListener('change', async function () {
-    document.querySelector('#lopFilter').innerHTML = '<option value="">-- Tat ca lop --</option>';
+    const classes = document.querySelector('#lopFilter');
+    classes.innerHTML = '<option value="">-- Tất cả lớp --</option>';
     if (!this.value) return;
-    const res = await fetch('/Students/LopByNganh?nganhId=' + this.value);
-    const items = await res.json();
-    document.querySelector('#lopFilter').insertAdjacentHTML('beforeend', items.map(x => `<option value="${x.id}">${x.tenLop}</option>`).join(''));
+    try {
+        const items = await requestJson('/Students/LopByNganh?nganhId=' + encodeURIComponent(this.value));
+        classes.insertAdjacentHTML('beforeend', items.map(x => `<option value="${x.id}">${escape(x.tenLop)}</option>`).join(''));
+    } catch (error) {
+        showToast(error.message, true);
+    }
 });
 
 function openStudent() {
@@ -54,32 +74,44 @@ function openStudent() {
 }
 
 async function editStudent(id) {
-    const res = await fetch('/Students/GetById?id=' + id);
-    if (!res.ok) return;
-    const x = await res.json();
-    document.querySelector('#Id').value = x.id;
-    document.querySelector('#MaSinhVien').value = x.maSinhVien;
-    document.querySelector('#HoTen').value = x.hoTen;
-    document.querySelector('#Email').value = x.email || '';
-    document.querySelector('#DienThoai').value = x.dienThoai || '';
-    document.querySelector('#KhoaHoc').value = x.khoaHoc || '';
-    document.querySelector('#GioiTinh').value = x.gioiTinh || 'Nam';
-    document.querySelector('#TrangThaiHocTap').value = x.trangThaiHocTap;
-    document.querySelector('#LopHocId').value = x.lopHocId;
-    if (x.ngaySinh) document.querySelector('#NgaySinh').value = x.ngaySinh.substring(0,10);
-    bootstrap.Modal.getOrCreateInstance(document.querySelector('#studentModal')).show();
+    try {
+        const x = await requestJson('/Students/GetById?id=' + encodeURIComponent(id));
+        if (!x) throw new Error('Không tìm thấy sinh viên.');
+        document.querySelector('#Id').value = x.id;
+        document.querySelector('#MaSinhVien').value = x.maSinhVien;
+        document.querySelector('#HoTen').value = x.hoTen;
+        document.querySelector('#Email').value = x.email || '';
+        document.querySelector('#DienThoai').value = x.dienThoai || '';
+        document.querySelector('#KhoaHoc').value = x.khoaHoc || '';
+        const genderValue = { 'Nữ': 'Nu', 'Khác': 'Khac' }[x.gioiTinh] || x.gioiTinh || 'Nam';
+        const studyStatusValue = { 'Đang học': 'Dang hoc', 'Bảo lưu': 'Bao luu', 'Tốt nghiệp': 'Tot nghiep' }[x.trangThaiHocTap] || x.trangThaiHocTap;
+        document.querySelector('#GioiTinh').value = genderValue;
+        document.querySelector('#TrangThaiHocTap').value = studyStatusValue;
+        document.querySelector('#LopHocId').value = x.lopHocId;
+        if (x.ngaySinh) document.querySelector('#NgaySinh').value = x.ngaySinh.substring(0, 10);
+        bootstrap.Modal.getOrCreateInstance(document.querySelector('#studentModal')).show();
+    } catch (error) {
+        showToast(error.message, true);
+    }
 }
 
 async function deleteStudent(id) {
-    if (!confirm('Xoa sinh vien nay?')) return;
-    const res = await fetch('/Students/Delete', { method:'POST', headers:{'Content-Type':'application/json','RequestVerificationToken':token()}, body: JSON.stringify(id) });
-    const data = await res.json();
-    alert(data.message);
-    if (res.ok) loadStudents();
+    if (!confirm('Bạn có chắc chắn muốn xóa sinh viên này?')) return;
+    try {
+        const data = await requestJson('/Students/Delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': antiForgeryToken() },
+            body: JSON.stringify(Number(id))
+        });
+        showToast(data.message);
+        loadStudents();
+    } catch (error) {
+        showToast(error.message, true);
+    }
 }
 
-document.querySelector('#studentForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
+document.querySelector('#studentForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
     const model = {
         id: Number(document.querySelector('#Id').value || 0),
         maSinhVien: document.querySelector('#MaSinhVien').value,
@@ -92,15 +124,18 @@ document.querySelector('#studentForm').addEventListener('submit', async function
         trangThaiHocTap: document.querySelector('#TrangThaiHocTap').value,
         lopHocId: Number(document.querySelector('#LopHocId').value)
     };
-    const res = await fetch('/Students/Save', {
-        method:'POST',
-        headers:{'Content-Type':'application/json','RequestVerificationToken':token()},
-        body:JSON.stringify(model)
-    });
-    const data = await res.json();
-    if (!res.ok) { document.querySelector('#formError').textContent = data.message || 'Khong the luu du lieu.'; return; }
-    bootstrap.Modal.getOrCreateInstance(document.querySelector('#studentModal')).hide();
-    loadStudents();
+    try {
+        const data = await requestJson('/Students/Save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': antiForgeryToken() },
+            body: JSON.stringify(model)
+        });
+        bootstrap.Modal.getOrCreateInstance(document.querySelector('#studentModal')).hide();
+        showToast(data.message);
+        loadStudents();
+    } catch (error) {
+        document.querySelector('#formError').textContent = error.message;
+    }
 });
 
 loadStudents();

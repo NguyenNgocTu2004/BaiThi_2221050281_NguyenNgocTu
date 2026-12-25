@@ -6,7 +6,7 @@ async function loadStandards(){
  try{
   const p=new URLSearchParams({q:document.querySelector('#standardQ').value,nganhId:document.querySelector('#standardMajorFilter').value,khoaHoc:document.querySelector('#standardCohortFilter').value,page:standardsPage,pageSize:document.querySelector('#standardPageSize').value});
   const data=await requestJson('/Standards/Search?'+p);
-  rows.innerHTML=data.items.map(x=>`<tr><td>${se(x.maChuan)}</td><td>${se(x.tenChuan)} ${x.isActive?'':'<span class="badge bg-secondary">Ngừng</span>'}</td><td>${se(x.language)} / ${se(x.certificate)}</td><td>${se(x.major)}</td><td>${se(x.khoaHocApDung)}</td><td>${se(x.mucDiemYeuCau)}</td><td>${new Date(x.ngayBatDau).toLocaleDateString()} – ${x.ngayKetThuc?new Date(x.ngayKetThuc).toLocaleDateString():'Không thời hạn'}</td><td><button class="btn btn-sm btn-outline-secondary" onclick="standardDetails(${x.id})">Chi tiết</button> <button class="btn btn-sm btn-outline-primary" onclick="standardEdit(${x.id})">Sửa</button> <button class="btn btn-sm btn-outline-danger" onclick="standardDelete(${x.id})">Xóa</button></td></tr>`).join('')||'<tr><td colspan="8" class="text-center">Không có chuẩn phù hợp.</td></tr>';
+  rows.innerHTML=data.items.map(x=>`<tr><td>${se(x.maChuan)}</td><td>${se(displayUiText(x.tenChuan))} ${x.isActive?'':'<span class="badge bg-secondary">Ngừng áp dụng</span>'}</td><td>${se(displayUiText(x.language))} / ${se(x.certificate)}</td><td>${se(displayUiText(x.major))}</td><td>${se(x.khoaHocApDung)}</td><td>${se(x.mucDiemYeuCau)}</td><td>${new Date(x.ngayBatDau).toLocaleDateString('vi-VN')} – ${x.ngayKetThuc?new Date(x.ngayKetThuc).toLocaleDateString('vi-VN'):'Không thời hạn'}</td><td><button class="btn btn-sm btn-outline-secondary" onclick="standardDetails(${x.id})">Xem chi tiết</button> <button class="btn btn-sm btn-outline-primary" onclick="standardEdit(${x.id})">Chỉnh sửa</button> <button class="btn btn-sm btn-outline-danger" onclick="standardDelete(${x.id})">Xóa</button></td></tr>`).join('')||'<tr><td colspan="8" class="text-center">Không có dữ liệu phù hợp.</td></tr>';
   paginationButtons(document.querySelector('#standardPages'),data.page,data.pages,p=>{standardsPage=p;loadStandards();});
  }catch(error){rows.innerHTML=`<tr><td colspan="8" class="text-danger">${se(error.message)}</td></tr>`;}
 }
@@ -15,7 +15,7 @@ function standardNew(){
  document.querySelector('#standardFrom').value=new Date().toISOString().substring(0,10);document.querySelector('#standardError').textContent='';syncStandardCertificate();standardModal().show();
 }
 async function standardDetails(id){
- try{const x=await requestJson('/Standards/Get?id='+id);showToast(`${x.maChuan} · ${x.tenChuan} · Điểm yêu cầu ${x.mucDiemYeuCau} · Khóa ${x.khoaHocApDung||'mọi khóa'} · Áp dụng từ ${x.ngayBatDau?.substring(0,10)} đến ${x.ngayKetThuc?.substring(0,10)||'không thời hạn'}.`);}
+ try{const x=await requestJson('/Standards/Get?id='+id);showToast(`${x.maChuan} · ${displayUiText(x.tenChuan)} · Điểm yêu cầu ${x.mucDiemYeuCau} · Khóa ${x.khoaHocApDung||'mọi khóa'} · Áp dụng từ ${x.ngayBatDau?.substring(0,10)} đến ${x.ngayKetThuc?.substring(0,10)||'không thời hạn'}.`);}
  catch(error){showToast(error.message,true);}
 }
 function syncStandardCertificate(){
@@ -35,7 +35,7 @@ async function standardEdit(id){
  }catch(error){showToast(error.message,true);}
 }
 async function standardDelete(id){
- if(!confirm('Xóa cấu hình chuẩn đầu ra này?'))return;
+ if(!confirm('Bạn có chắc chắn muốn xóa cấu hình chuẩn đầu ra này?'))return;
  try{const x=await requestJson('/Standards/Delete?id='+id,{method:'POST',headers:{'RequestVerificationToken':antiForgeryToken()}});showToast(x.message);loadStandards();}
  catch(error){showToast(error.message,true);}
 }
