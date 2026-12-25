@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Quản lý kỳ thi";
+    var certificates = (IEnumerable<DemoMVC.Models.ChungChi>)ViewBag.Certificates;
+    var languages = (IEnumerable<DemoMVC.Models.NgoaiNgu>)ViewBag.Languages;
+}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4>Quản lý kỳ thi</h4><button class="btn btn-primary" onclick="examNew()">+ Thêm kỳ thi</button></div>
+<div class="card mb-3"><div class="card-body row g-2">
+<div class="col-md-4"><input id="examQ" class="form-control" placeholder="Tìm mã hoặc tên kỳ thi"></div>
+<div class="col-md-3"><select id="examCertFilter" class="form-select"><option value="">Tất cả chứng chỉ</option>@foreach(var x in certificates){<option value="@x.Id">@x.TenChungChi</option>}</select></div>
+<div class="col-md-3"><select id="examStatusFilter" class="form-select"><option value="">Tất cả trạng thái</option><option>Sap dien ra</option><option>Dang dang ky</option><option>Da ket thuc</option><option>Da huy</option></select></div>
+<div class="col-md-2"><select id="examPageSize" class="form-select"><option>10</option><option>20</option><option>50</option></select></div>
+</div></div>
+<div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mã kỳ thi</th><th>Tên kỳ thi</th><th>Chứng chỉ</th><th>Ngày thi</th><th>Địa điểm</th><th>Thí sinh</th><th>Trạng thái</th><th></th></tr></thead><tbody id="examRows"></tbody></table><div id="examPages" class="p-3"></div></div>
+<div class="modal fade" id="examModal"><div class="modal-dialog modal-lg"><div class="modal-content"><form id="examForm">
+<div class="modal-header"><h5>Kỳ thi</h5><button class="btn-close" type="button" data-bs-dismiss="modal"></button></div><div class="modal-body row g-3"><input id="examId" type="hidden">
+<div class="col-md-4"><label>Mã kỳ thi</label><input id="examCode" class="form-control" required maxlength="20"></div><div class="col-md-8"><label>Tên kỳ thi</label><input id="examName" class="form-control" required maxlength="150"></div>
+<div class="col-md-6"><label>Chứng chỉ</label><select id="examCertificate" class="form-select" required>@foreach(var x in certificates){<option value="@x.Id" data-language="@x.NgoaiNguId">@x.TenChungChi</option>}</select></div>
+<div class="col-md-6"><label>Ngoại ngữ</label><select id="examLanguage" class="form-select" required>@foreach(var x in languages){<option value="@x.Id">@x.TenNgoaiNgu</option>}</select></div>
+<div class="col-md-4"><label>Ngày thi</label><input id="examDate" type="date" class="form-control" required></div><div class="col-md-4"><label>Hạn đăng ký</label><input id="examDeadline" type="date" class="form-control"></div>
+<div class="col-md-4"><label>Trạng thái</label><select id="examStatus" class="form-select"><option>Sap dien ra</option><option>Dang dang ky</option><option>Da ket thuc</option><option>Da huy</option></select></div>
+<div class="col-md-6"><label>Địa điểm thi</label><input id="examPlace" class="form-control"></div><div class="col-md-6"><label>Đơn vị tổ chức</label><input id="examOrganizer" class="form-control"></div>
+<div class="col-12"><label>Ghi chú</label><textarea id="examNotes" class="form-control" maxlength="500"></textarea></div><div id="examError" class="text-danger"></div>
+</div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button><button class="btn btn-primary">Lưu</button></div>
+</form></div></div></div>
+<div class="modal fade" id="participantsModal"><div class="modal-dialog modal-lg"><div class="modal-content">
+<div class="modal-header"><h5 id="participantTitle">Danh sách thí sinh</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><input id="studentSearch" class="form-control mb-2" placeholder="Tìm sinh viên theo mã hoặc họ tên">
+<div class="d-flex gap-2"><select id="studentOptions" class="form-select"></select><button id="addStudent" class="btn btn-primary">Thêm</button></div>
+<div id="participantError" class="text-danger mt-2"></div><div class="table-responsive mt-3"><table class="table table-sm"><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th></th></tr></thead><tbody id="participantRows"></tbody></table></div></div>
+</div></div></div>
+@section Scripts { <script src="~/js/exams.js" asp-append-version="true"></script> }

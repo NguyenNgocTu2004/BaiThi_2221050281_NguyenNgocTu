@@ -17,9 +17,35 @@ html {
   min-height: 100%;
 }
 
-body {
-  margin-bottom: 60px;
+body { margin: 0; background: #f4f7fb; color: #1f2937; }
+.sidebar { position: fixed; inset: 0 auto 0 0; width: 235px; background: #123d70; color: white; overflow-y: auto; z-index: 10; }
+.sidebar .brand { height: 70px; display: flex; align-items: center; gap: 8px; padding: 0 20px; font-size: 22px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.12); }
+.sidebar .brand span { font-size: 12px; font-weight: 400; }
+.sidebar nav { padding: 10px; }
+.sidebar nav small { display: block; margin: 14px 10px 6px; opacity: .65; font-size: 10px; letter-spacing: 1px; }
+.sidebar nav a { display: block; color: #e8f0fa; text-decoration: none; padding: 9px 12px; border-radius: 6px; font-size: 13px; }
+.sidebar nav a:hover { background: rgba(255,255,255,.12); color: white; }
+.sidebar nav a.active { background: #2563eb; color: white; }
+.main-wrap { margin-left: 235px; min-height: 100vh; }
+.topbar { height: 70px; background: white; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #dde5ef; }
+.topbar > div { display: flex; align-items: center; }
+.topbar input { width: 230px; }
+.content { padding: 24px; }
+.stat-card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; min-height: 92px; box-shadow: 0 2px 8px rgba(31,41,55,.04); }
+.stat-card span { display: block; color: #64748b; font-size: 12px; }
+.stat-card strong { display: block; margin-top: 8px; color: #1d4ed8; font-size: 26px; }
+.stat-card.success strong { color: #15803d; } .stat-card.danger strong { color: #dc2626; }
+.card { border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(31,41,55,.04); }
+@media (max-width: 768px) {
+  .sidebar { width: 70px; }
+  .sidebar .brand span, .sidebar nav small, .sidebar nav a { font-size: 0; }
+  .sidebar nav a { height: 38px; }
+  .main-wrap { margin-left: 70px; }
+  .topbar input { display: none; }
+  .content { padding: 12px; }
 }
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: min(420px, 100%); padding: 28px; }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);

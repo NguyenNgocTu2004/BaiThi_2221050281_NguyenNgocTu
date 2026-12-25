@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đăng nhập</title><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"><link rel="stylesheet" href="~/css/site.css"></head>
+<body class="login-page"><div class="card login-card"><h4>Quản lý chuẩn đầu ra</h4><p class="text-muted">Đăng nhập tài khoản của bạn</p>
+<form asp-action="Login" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <label class="form-label">Tên đăng nhập</label><input name="username" class="form-control mb-3" required autocomplete="username">
+    <label class="form-label">Mật khẩu</label><input name="password" type="password" class="form-control mb-3" required autocomplete="current-password">
+    <button class="btn btn-primary w-100">Đăng nhập</button>
+</form></div></body></html>

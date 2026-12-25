@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Chuẩn đầu ra";
+    var languages = (IEnumerable<DemoMVC.Models.NgoaiNgu>)ViewBag.Languages;
+    var certificates = (IEnumerable<DemoMVC.Models.ChungChi>)ViewBag.Certificates;
+    var majors = (IEnumerable<DemoMVC.Models.NganhHoc>)ViewBag.Majors;
+}
+<div class="d-flex justify-content-between align-items-center mb-2"><h4>Chuẩn đầu ra ngoại ngữ</h4><button class="btn btn-primary" onclick="standardNew()">+ Thêm chuẩn</button></div>
+<p class="text-muted">Điểm mẫu là dữ liệu minh họa, không thay thế quy định chính thức. Quản trị viên có thể chỉnh sửa.</p>
+<div class="card mb-3"><div class="card-body row g-2"><div class="col-md-4"><input id="standardQ" class="form-control" placeholder="Tìm mã hoặc tên"></div><div class="col-md-3"><select id="standardMajorFilter" class="form-select"><option value="">Tất cả ngành</option>@foreach(var x in majors){<option value="@x.Id">@x.TenNganh</option>}</select></div><div class="col-md-3"><input id="standardCohortFilter" class="form-control" placeholder="Khóa tuyển sinh"></div><div class="col-md-2"><select id="standardPageSize" class="form-select"><option>10</option><option>20</option><option>50</option></select></div></div></div>
+<div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mã chuẩn</th><th>Tên chuẩn</th><th>Ngoại ngữ / chứng chỉ</th><th>Ngành</th><th>Khóa</th><th>Điểm yêu cầu</th><th>Thời gian</th><th></th></tr></thead><tbody id="standardRows"></tbody></table><div id="standardPages" class="p-3"></div></div>
+<div class="modal fade" id="standardModal"><div class="modal-dialog modal-lg"><div class="modal-content"><form id="standardForm">
+<div class="modal-header"><h5>Điều kiện chuẩn đầu ra</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body row g-3"><input id="standardId" type="hidden">
+<div class="col-md-4"><label>Mã chuẩn</label><input id="standardCode" class="form-control" required maxlength="20"></div><div class="col-md-8"><label>Tên chuẩn</label><input id="standardName" class="form-control" required maxlength="150"></div>
+<div class="col-md-4"><label>Ngoại ngữ</label><select id="standardLanguage" class="form-select">@foreach(var x in languages){<option value="@x.Id">@x.TenNgoaiNgu</option>}</select></div>
+<div class="col-md-4"><label>Chứng chỉ</label><select id="standardCertificate" class="form-select">@foreach(var x in certificates){<option value="@x.Id" data-language="@x.NgoaiNguId">@x.TenChungChi</option>}</select></div>
+<div class="col-md-4"><label>Ngành áp dụng</label><select id="standardMajor" class="form-select"><option value="">Toàn trường</option>@foreach(var x in majors){<option value="@x.Id">@x.TenNganh</option>}</select></div>
+<div class="col-md-3"><label>Khóa tuyển sinh</label><input id="standardCohort" class="form-control" placeholder="2025-2029"></div><div class="col-md-3"><label>Điểm yêu cầu</label><input id="standardScore" type="number" step="0.01" min="0" class="form-control" required></div>
+<div class="col-md-3"><label>Bắt đầu áp dụng</label><input id="standardFrom" type="date" class="form-control" required></div><div class="col-md-3"><label>Kết thúc áp dụng</label><input id="standardTo" type="date" class="form-control"></div>
+<div class="col-12"><label>Mô tả / ghi chú</label><textarea id="standardDescription" class="form-control"></textarea></div><div class="col-12 form-check ms-2"><input id="standardActive" type="checkbox" class="form-check-input" checked><label class="form-check-label">Đang áp dụng</label></div><div id="standardError" class="text-danger"></div>
+</div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button><button class="btn btn-primary">Lưu</button></div>
+</form></div></div></div>
+@section Scripts { <script src="~/js/standards.js" asp-append-version="true"></script> }

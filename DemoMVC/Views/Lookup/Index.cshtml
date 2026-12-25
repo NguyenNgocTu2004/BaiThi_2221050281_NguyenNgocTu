@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Tra cứu kết quả";
+    var exams = (IEnumerable<DemoMVC.Models.KyThi>)ViewBag.Exams;
+    var certificates = (IEnumerable<DemoMVC.Models.ChungChi>)ViewBag.Certificates;
+    var isStudent = (bool)ViewBag.IsStudent;
+}
+<h4 class="mb-3">Tra cứu kết quả thi</h4>
+<div class="card mb-3"><div class="card-body row g-2 align-items-end">
+@if (!isStudent) {
+<div class="col-md-3"><label>Mã sinh viên</label><input id="lookupCode" class="form-control"></div><div class="col-md-3"><label>Họ tên</label><input id="lookupName" class="form-control"></div>
+}
+<div class="col-md-3"><label>Chứng chỉ</label><select id="lookupCertificate" class="form-select"><option value="">Tất cả chứng chỉ</option>@foreach(var x in certificates){<option value="@x.Id">@x.TenChungChi</option>}</select></div>
+<div class="col-md-3"><label>Kỳ thi</label><select id="lookupExam" class="form-select"><option value="">Tất cả kỳ thi</option>@foreach(var x in exams){<option value="@x.Id">@x.TenKyThi</option>}</select></div>
+<div class="col-md-3"><button id="lookupButton" class="btn btn-primary w-100">Tra cứu</button></div>
+</div></div>
+<div id="lookupMessage" class="text-muted mb-2"></div><div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp / ngành</th><th>Kỳ thi / ngày thi</th><th>Chứng chỉ</th><th>Điểm</th><th>Hết hạn</th><th>Xác minh</th><th>Kết luận</th></tr></thead><tbody id="lookupRows"></tbody></table></div>
+@section Scripts { <script>window.lookupIsStudent = @isStudent.ToString().ToLowerInvariant();</script><script src="~/js/lookup.js" asp-append-version="true"></script> }
